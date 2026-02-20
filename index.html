@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Zeeshan Z+² 📒</title>
+    <style>
+        :root { 
+            --bg: #e0e5ec; 
+            --accent: #6c5ce7; 
+            --m-shadow: 8px 8px 15px #a3b1c6, -8px -8px 15px #ffffff;
+            --m-inner: inset 6px 6px 12px #b8c6d9, inset -6px -6px 12px #ffffff;
+        }
+
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: #333; margin: 0; overflow-x: hidden; touch-action: manipulation; }
+
+        /* --- Header --- */
+        header { 
+            padding: 20px; background: var(--bg); position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .brand-name { font-size: 26px; font-weight: 900; color: var(--accent); text-shadow: 2px 2px 4px rgba(0,0,0,0.1); }
+
+        .folder-tabs { display: flex; gap: 12px; overflow-x: auto; padding: 10px 5px; scrollbar-width: none; }
+        .folder-tabs::-webkit-scrollbar { display: none; }
+        
+        .tab { 
+            padding: 10px 22px; background: var(--bg); border-radius: 15px; border: none;
+            box-shadow: var(--m-shadow); cursor: pointer; font-weight: 600; color: #666; transition: 0.3s; white-space: nowrap;
+        }
+        .tab.active { box-shadow: var(--m-inner); color: var(--accent); }
+
+        /* --- Gallery Grid --- */
+        #gallery {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 20px;
+            min-height: 70vh;
+        }
+
+        .note-card {
+            background: #fff; padding: 15px; border-radius: 20px; height: 160px;
+            box-shadow: var(--m-shadow); display: flex; flex-direction: column;
+            justify-content: space-between; position: relative; cursor: pointer;
+            overflow: hidden; transition: 0.3s;
+        }
+        .note-card:active { transform: scale(0.95); box-shadow: var(--m-inner); }
+        
+        .note-card h3 { font-size: 14px; margin: 0; color: #444; overflow: hidden; line-height: 20px; font-weight: 500; }
+        .note-card .date { font-size: 10px; color: #999; font-weight: bold; }
+
+        /* --- Editor --- */
+        #fullEditor {
+            display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: var(--bg); z-index: 2000; flex-direction: column;
+        }
+        
+        .editor-header { padding: 15px; display: flex; justify-content: space-between; align-items: center; background: var(--bg); }
+        
+        #lockBtn { 
+            background: var(--bg); border: none; padding: 10px 18px; border-radius: 12px; 
+            font-weight: bold; box-shadow: var(--m-shadow); color: var(--accent);
+        }
+        #lockBtn.active { box-shadow: var(--m-inner); color: #ff9f43; }
+
+        #canvas {
+            flex-grow: 1; overflow: hidden; display: flex; 
+            align-items: center; justify-content: center; background: #d1d9e6; position: relative;
+        }
+
+        .writing-area {
+            width: 85%; min-height: 85%; padding: 40px 20px; font-size: 20px; line-height: 40px; 
+            background: #fff; color: #2c3e50; outline: none; border-radius: 25px;
+            background-image: linear-gradient(#f0f3f7 1px, transparent 1px);
+            background-size: 100% 40px;
+            box-shadow: 20px 20px 60px #a3b1c6, -20px -20px 60px #ffffff;
+            transform-origin: center center; transition: transform 0.1s ease-out;
+        }
+
+        .locked { caret-color: transparent; pointer-events: none; }
+
+        .fab { 
+            position: fixed; bottom: 30px; right: 25px; 
+            background: var(--accent); color: white; width: 65px; height: 65px; 
+            border-radius: 22px; display: flex; align-items: center; justify-content: center; 
+            font-size: 35px; box-shadow: 10px 10px 20px #a3b1c6; z-index: 100;
+        }
+
+        .delete-btn {
+            position: absolute; top: 8px; right: 8px; background: #ff4757; color: white;
+            border: none; border-radius: 50%; width: 24px; height: 24px; font-size: 10px; z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+<div id="mainUI">
+    <header>
+        <div class="header-top">
+            <div class="brand-name">Zeeshan Z+²</div>
+            <button style="background:var(--bg); border:none; box-shadow:var(--m-shadow); width:40px; height:40px; border-radius:10px;">🌓</button>
+        </div>
+        <div class="folder-tabs">
+            <button class="tab active" onclick="switchCategory('School', this)">School</button>
+            <button class="tab" onclick="switchCategory('Maths', this)">Maths</button>
+            <button class="tab" onclick="switchCategory('Homework', this)">Homework</button>
+        </div>
+    </header>
+    
+    <div id="gallery"></div>
+
+    <div class="fab" onclick="openEditor()">+</div>
+</div>
+
+<div id="fullEditor">
+    <div class="editor-header">
+        <button onclick="closeEditor()" style="background:var(--bg); border:none; box-shadow:var(--m-shadow); width:40px; height:40px; border-radius:10px;">✖</button>
+        <span id="categoryLabel" style="font-weight: bold; color: var(--accent); letter-spacing: 1px;">SCHOOL</span>
+        <button id="lockBtn" onclick="toggleLock()">🔓 LOCK</button>
+    </div>
+    <div id="canvas">
+        <div id="textArea" class="writing-area" contenteditable="true" placeholder="Likho yahan..."></div>
+    </div>
+</div>
+
+<script>
+    let notes = JSON.parse(localStorage.getItem('zeeshan_zplus_final')) || [];
+    let currentCategory = 'School';
+    let currentEditId = null;
+    let isLocked = false;
+    let scale = 1, posX = 0, posY = 0;
+
+    const gallery = document.getElementById('gallery');
+    const textArea = document.getElementById('textArea');
+
+    // --- Gallery Render ---
+    function renderGallery() {
+        gallery.innerHTML = '';
+        const filtered = notes.filter(n => n.category === currentCategory);
+        
+        filtered.forEach(note => {
+            const card = document.createElement('div');
+            card.className = 'note-card';
+            card.onclick = () => openEditor(note.id);
+            
+            const preview = note.text.substring(0, 60) || "Khaali note...";
+            
+            card.innerHTML = `
+                <button class="delete-btn" onclick="deleteNote(event, ${note.id})">✕</button>
+                <h3>${preview}</h3>
+                <div class="date">📅 ${note.date}</div>
+            `;
+            gallery.appendChild(card);
+        });
+    }
+
+    // --- Category Switch ---
+    function switchCategory(cat, el) {
+        currentCategory = cat;
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('categoryLabel').innerText = cat.toUpperCase();
+        renderGallery();
+    }
+
+    // --- Editor Logic ---
+    function openEditor(id = null) {
+        scale = 1; posX = 0; posY = 0;
+        isLocked = false;
+        updateTransform();
+        updateLockUI();
+        
+        if (id) {
+            const note = notes.find(n => n.id === id);
+            textArea.innerText = note.text;
+            currentEditId = id;
+        } else {
+            textArea.innerText = '';
+            currentEditId = Date.now();
+        }
+        
+        document.getElementById('fullEditor').style.display = 'flex';
+        textArea.focus();
+    }
+
+    function closeEditor() {
+        const text = textArea.innerText;
+        if (text.trim()) {
+            const index = notes.findIndex(n => n.id === currentEditId);
+            const date = new Date().toLocaleDateString('hi-IN');
+            
+            if (index > -1) {
+                notes[index].text = text;
+            } else {
+                notes.push({ id: currentEditId, text, date, category: currentCategory });
+            }
+            localStorage.setItem('zeeshan_zplus_final', JSON.stringify(notes));
+        }
+        document.getElementById('fullEditor').style.display = 'none';
+        renderGallery();
+    }
+
+    function deleteNote(e, id) {
+        e.stopPropagation();
+        if (confirm("Isko mita dein?")) {
+            notes = notes.filter(n => n.id !== id);
+            localStorage.setItem('zeeshan_zplus_final', JSON.stringify(notes));
+            renderGallery();
+        }
+    }
+
+    // --- Lock & Zoom System ---
+    function toggleLock() {
+        isLocked = !isLocked;
+        updateLockUI();
+    }
+
+    function updateLockUI() {
+        const btn = document.getElementById('lockBtn');
+        if (isLocked) {
+            btn.innerHTML = "🔒 UNLOCK";
+            btn.classList.add('active');
+            textArea.contentEditable = "false";
+            textArea.classList.add('locked');
+        } else {
+            btn.innerHTML = "🔓 LOCK";
+            btn.classList.remove('active');
+            textArea.contentEditable = "true";
+            textArea.classList.remove('locked');
+        }
+    }
+
+    const canvas = document.getElementById('canvas');
+    let startX, startY, initialDist = null;
+
+    canvas.addEventListener('touchstart', e => {
+        if (!isLocked) return;
+        if (e.touches.length === 1) {
+            startX = e.touches[0].clientX - posX;
+            startY = e.touches[0].clientY - posY;
+        } else if (e.touches.length === 2) {
+            initialDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        }
+    });
+
+    canvas.addEventListener('touchmove', e => {
+        if (!isLocked) return;
+        if (e.touches.length === 1) {
+            posX = e.touches[0].clientX - startX;
+            posY = e.touches[0].clientY - startY;
+        } else if (e.touches.length === 2) {
+            const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+            scale *= dist / initialDist;
+            initialDist = dist;
+            scale = Math.min(Math.max(1, scale), 4);
+        }
+        updateTransform();
+    });
+
+    function updateTransform() {
+        textArea.style.transform = `translate(${posX}px, ${posY}px) scale(${scale})`;
+    }
+
+    // Initial Load
+    renderGallery();
+</script>
+</body>
+</html>
